@@ -1,0 +1,524 @@
+#http://localhost:8080/swagger-ui.html
+openapi: 3.0.3
+info:
+  title: API Livraria - Documentação
+  description: API REST para gerenciamento de autores, livros, exemplares, usuários e empréstimos.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Servidor local
+
+tags:
+  - name: Autores
+    description: Endpoints para gerenciamento de autores
+  - name: Livros
+    description: Endpoints para gerenciamento de livros
+  - name: Exemplares de Livros
+    description: Endpoints para gerenciamento de exemplares de livros
+  - name: Usuários da Biblioteca
+    description: Endpoints para gerenciamento de usuários da biblioteca
+  - name: Empréstimos
+    description: Endpoints para gerenciamento de empréstimos de livros
+
+paths:
+  /autores:
+    get:
+      tags: [Autores]
+      summary: Lista todos os autores
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, default: 5 }
+      responses:
+        '200':
+          description: Lista paginada de autores
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAutorDto'
+    post:
+      tags: [Autores]
+      summary: Cria um novo autor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AutorDto' }
+      responses:
+        '201':
+          description: Autor criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AutorDto' }
+
+  /autores/{id}:
+    get:
+      tags: [Autores]
+      summary: Busca um autor pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Autor encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AutorDto' }
+    put:
+      tags: [Autores]
+      summary: Atualiza um autor pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AutorDto' }
+      responses:
+        '200':
+          description: Autor atualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AutorDto' }
+    delete:
+      tags: [Autores]
+      summary: Exclui um autor pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Autor excluído
+
+  /autores/by-nome:
+    get:
+      tags: [Autores]
+      summary: Busca autores pelo nome
+      parameters:
+        - name: nome
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Lista paginada de autores filtrada por nome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageAutorDto'
+
+  /livros:
+    get:
+      tags: [Livros]
+      summary: Lista todos os livros
+      responses:
+        '200':
+          description: Lista paginada de livros
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PageLivroDto' }
+    post:
+      tags: [Livros]
+      summary: Cria um novo livro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LivroDto' }
+      responses:
+        '201':
+          description: Livro criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LivroDto' }
+
+  /livros/{id}:
+    get:
+      tags: [Livros]
+      summary: Busca um livro pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Livro encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LivroDto' }
+    put:
+      tags: [Livros]
+      summary: Atualiza um livro
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LivroDto' }
+      responses:
+        '200':
+          description: Livro atualizado
+    delete:
+      tags: [Livros]
+      summary: Exclui um livro
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Livro excluído
+
+  /livros/by-titulo:
+    get:
+      tags: [Livros]
+      summary: Busca livros por título
+      parameters:
+        - name: titulo
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Lista paginada de livros
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PageLivroDto' }
+
+  /exemplares-livros:
+    get:
+      tags: [Exemplares de Livros]
+      summary: Lista todos os exemplares
+      responses:
+        '200':
+          description: Lista paginada de exemplares
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PageExemplarLivroDto' }
+    post:
+      tags: [Exemplares de Livros]
+      summary: Cria um novo exemplar de livro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExemplarLivroDto' }
+      responses:
+        '201':
+          description: Exemplar criado
+
+  /exemplares-livros/{id}:
+    get:
+      tags: [Exemplares de Livros]
+      summary: Busca um exemplar pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Exemplar encontrado
+    put:
+      tags: [Exemplares de Livros]
+      summary: Atualiza um exemplar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExemplarLivroDto' }
+      responses:
+        '200':
+          description: Exemplar atualizado
+    delete:
+      tags: [Exemplares de Livros]
+      summary: Exclui um exemplar
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Exemplar excluído
+
+  /exemplares-livros/by-titulo:
+    get:
+      tags: [Exemplares de Livros]
+      summary: Busca exemplares por título do livro
+      parameters:
+        - name: titulo
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Lista de exemplares
+
+  /exemplares-livros/quantidade/{id}:
+    get:
+      tags: [Exemplares de Livros]
+      summary: Quantidade de exemplares por status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/StatusLivro' }
+      responses:
+        '200':
+          description: Quantidade de exemplares
+
+  /usuarios:
+    get:
+      tags: [Usuários da Biblioteca]
+      summary: Lista todos os usuários
+      responses:
+        '200':
+          description: Lista paginada de usuários
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PageUsuarioBibliotecaDto' }
+    post:
+      tags: [Usuários da Biblioteca]
+      summary: Cria um novo usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UsuarioBibliotecaDto' }
+      responses:
+        '201':
+          description: Usuário criado
+
+  /usuarios/{id}:
+    get:
+      tags: [Usuários da Biblioteca]
+      summary: Busca um usuário pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Usuário encontrado
+    put:
+      tags: [Usuários da Biblioteca]
+      summary: Atualiza um usuário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UsuarioBibliotecaDto' }
+      responses:
+        '200':
+          description: Usuário atualizado
+    delete:
+      tags: [Usuários da Biblioteca]
+      summary: Exclui um usuário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Usuário excluído
+
+  /usuarios/by-nome:
+    get:
+      tags: [Usuários da Biblioteca]
+      summary: Busca usuários por nome
+      parameters:
+        - name: nome
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Lista de usuários filtrada por nome
+
+  /emprestimos:
+    get:
+      tags: [Empréstimos]
+      summary: Lista todos os empréstimos
+      responses:
+        '200':
+          description: Lista paginada de empréstimos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PageEmprestimoDto' }
+    post:
+      tags: [Empréstimos]
+      summary: Cria um novo empréstimo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmprestimoDto' }
+      responses:
+        '201':
+          description: Empréstimo criado
+
+  /emprestimos/{id}:
+    get:
+      tags: [Empréstimos]
+      summary: Busca um empréstimo pelo ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Empréstimo encontrado
+    put:
+      tags: [Empréstimos]
+      summary: Atualiza um empréstimo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmprestimoDto' }
+      responses:
+        '200':
+          description: Empréstimo atualizado
+    delete:
+      tags: [Empréstimos]
+      summary: Exclui um empréstimo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Empréstimo excluído
+
+  /emprestimos/by-date:
+    get:
+      tags: [Empréstimos]
+      summary: Busca empréstimos por intervalo de datas
+      parameters:
+        - name: inicio
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+        - name: fim
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Lista de empréstimos no intervalo
+
+components:
+  schemas:
+    AutorDto:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+
+    LivroDto:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        titulo: { type: string }
+        autorId: { type: string, format: uuid }
+
+    ExemplarLivroDto:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        livroId: { type: string, format: uuid }
+        status: { $ref: '#/components/schemas/StatusLivro' }
+
+    UsuarioBibliotecaDto:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+
+    EmprestimoDto:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        exemplares: 
+          type: array
+          items: { type: string, format: uuid }
+        dataHoraEmprestimo: { type: string, format: date-time }
+
+    StatusLivro:
+      type: string
+      enum: [DISPONIVEL, EMPRESTADO, RESERVADO, INDISPONIVEL]
+
+    PageAutorDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/AutorDto' }
+
+    PageLivroDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/LivroDto' }
+
+    PageExemplarLivroDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/ExemplarLivroDto' }
+
+    PageUsuarioBibliotecaDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/UsuarioBibliotecaDto' }
+
+    PageEmprestimoDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items: { $ref: '#/components/schemas/EmprestimoDto' }

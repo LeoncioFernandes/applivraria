@@ -1,11 +1,13 @@
 package com.atividade.pos.applivraria.model;
 
+import java.util.List;
 import java.util.UUID;
 
 import com.atividade.pos.applivraria.dto.ExemplarLivroDto;
 import com.atividade.pos.applivraria.enums.StatusConservacao;
 import com.atividade.pos.applivraria.enums.StatusLivro;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,6 +16,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -35,6 +38,9 @@ public class ExemplarLivro {
   @ManyToOne
   @JoinColumn(name = "livro_id", nullable = false)
   private Livro livro;
+
+  @OneToMany(mappedBy = "exemplar", cascade = CascadeType.ALL)
+  private List<EmprestimoExemplar> historicoEmprestimos;
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 20)
