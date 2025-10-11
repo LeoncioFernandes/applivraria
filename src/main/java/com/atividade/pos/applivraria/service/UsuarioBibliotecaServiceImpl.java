@@ -8,10 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.atividade.pos.applivraria.dto.UsuarioBibliotecaDto;
+import com.atividade.pos.applivraria.exception.NotFoundException;
 import com.atividade.pos.applivraria.model.UsuarioBiblioteca;
 import com.atividade.pos.applivraria.repository.UsuarioBibliotecaRepository;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -30,7 +30,7 @@ public class UsuarioBibliotecaServiceImpl implements UsauarioBibliotecaService {
     return usuarioBibliotecaRepository
       .findById(id)
       .map(UsuarioBibliotecaDto::new)
-      .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado."));
+      .orElseThrow(() -> new NotFoundException("Usuário não encontrado."));
   }
 
   @Override
@@ -52,7 +52,7 @@ public class UsuarioBibliotecaServiceImpl implements UsauarioBibliotecaService {
   public UsuarioBibliotecaDto update(UUID id, UsuarioBibliotecaDto usuarioBibliotecaDto) {
     var usuarioBiblioteca = usuarioBibliotecaRepository
                             .findById(id)
-                            .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+                            .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
   
     usuarioBiblioteca.setNome(usuarioBibliotecaDto.nome());
     usuarioBiblioteca.setEmail(usuarioBibliotecaDto.email());
@@ -66,7 +66,7 @@ public class UsuarioBibliotecaServiceImpl implements UsauarioBibliotecaService {
   public void deleteById(UUID id) {
     var usuarioBiblioteca = usuarioBibliotecaRepository
                             .findById(id)
-                            .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+                            .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
   
     usuarioBibliotecaRepository.deleteById(id);
   }

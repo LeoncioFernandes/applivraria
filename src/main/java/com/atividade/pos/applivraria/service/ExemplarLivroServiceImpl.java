@@ -12,11 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.atividade.pos.applivraria.dto.ExemplarLivroDto;
 import com.atividade.pos.applivraria.dto.ExemplarLivroQuantidadeDto;
 import com.atividade.pos.applivraria.enums.StatusLivro;
+import com.atividade.pos.applivraria.exception.NotFoundException;
 import com.atividade.pos.applivraria.model.ExemplarLivro;
 import com.atividade.pos.applivraria.repository.ExemplarLivroRepository;
 import com.atividade.pos.applivraria.repository.LivroRepository;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -36,7 +36,7 @@ public class ExemplarLivroServiceImpl implements ExemplarLivroService {
     return exemplarLivroRepository
       .findById(id)
       .map(ExemplarLivroDto::new)
-      .orElseThrow(() -> new EntityNotFoundException("Exemplar de Livro não encontrado."));
+      .orElseThrow(() -> new NotFoundException("Exemplar de Livro não encontrado."));
   }
 
   @Override
@@ -52,7 +52,7 @@ public class ExemplarLivroServiceImpl implements ExemplarLivroService {
 
     var livro = livroRepository
                 .findById(exemplarLivroDto.livroId())
-                .orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
+                .orElseThrow(() -> new NotFoundException("Livro não encontrado"));
 
     var exemplarLivro = new ExemplarLivro();
     exemplarLivro.setLivro(livro);
@@ -68,11 +68,11 @@ public class ExemplarLivroServiceImpl implements ExemplarLivroService {
 
     var exemplarLivro = exemplarLivroRepository
                         .findById(id)
-                        .orElseThrow(() -> new EntityNotFoundException("Exemplar de Livro não encontrado."));
+                        .orElseThrow(() -> new NotFoundException("Exemplar de Livro não encontrado."));
     
     var livro = livroRepository
                 .findById(exemplarLivroDto.livroId())
-                .orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
+                .orElseThrow(() -> new NotFoundException("Livro não encontrado"));
 
     exemplarLivro.setLivro(livro);
     exemplarLivro.setStatusLivro(exemplarLivroDto.statusLivro());
@@ -86,7 +86,7 @@ public class ExemplarLivroServiceImpl implements ExemplarLivroService {
   public void deleteById(UUID id) {
     var exemplarLivro = exemplarLivroRepository
                         .findById(id)
-                        .orElseThrow(() -> new EntityNotFoundException("Exemplar de Livro não encontrado."));
+                        .orElseThrow(() -> new NotFoundException("Exemplar de Livro não encontrado."));
     exemplarLivroRepository.deleteById(id);
   }
 
@@ -94,7 +94,7 @@ public class ExemplarLivroServiceImpl implements ExemplarLivroService {
   public ExemplarLivroQuantidadeDto qtdeByStatus(UUID livroId, StatusLivro statusLivro) {
     var livro = livroRepository
                 .findById(livroId)
-                .orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
+                .orElseThrow(() -> new NotFoundException("Livro não encontrado"));
     
     List<ExemplarLivroQuantidadeDto.StatusQuantidadeDto> resumo;
     Long totalExemplares;

@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.atividade.pos.applivraria.dto.EmprestimoDto;
 import com.atividade.pos.applivraria.enums.StatusLivro;
+import com.atividade.pos.applivraria.exception.NotAvaliableException;
+import com.atividade.pos.applivraria.exception.NotFoundException;
 import com.atividade.pos.applivraria.model.Emprestimo;
 import com.atividade.pos.applivraria.model.EmprestimoExemplar;
 import com.atividade.pos.applivraria.model.ExemplarLivro;
@@ -20,7 +22,6 @@ import com.atividade.pos.applivraria.repository.EmprestimoRepository;
 import com.atividade.pos.applivraria.repository.ExemplarLivroRepository;
 import com.atividade.pos.applivraria.repository.UsuarioBibliotecaRepository;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -42,7 +43,7 @@ public class EmprestimoServiceImpl implements EmprestimoService {
     return emprestimoRepository
       .findById(id)
       .map(EmprestimoDto::fromEntity)
-      .orElseThrow(() -> new EntityNotFoundException("Empréstimo não encontrado."));
+      .orElseThrow(() -> new NotFoundException("Empréstimo não encontrado."));
 	}
 
 	@Override
@@ -62,7 +63,7 @@ public class EmprestimoServiceImpl implements EmprestimoService {
     // Buscar Usuário
     var usuario = usuarioRepository
                   .findById(emprestimoDto.usuario_id())
-                  .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+                  .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
 
     var idsExemplares = emprestimoDto
       .exemplaresEmprestados()
@@ -77,11 +78,11 @@ public class EmprestimoServiceImpl implements EmprestimoService {
       // Buscar ExemplarLivro
       ExemplarLivro exemplar = exemplarLivroRepository
         .findById(exemplarId)
-        .orElseThrow(() -> new IllegalArgumentException("Exemplar não encontrado"));
+        .orElseThrow(() -> new NotFoundException("Exemplar não encontrado"));
 
       // Verificar disponibilidade
       if (exemplar.getStatusLivro() != StatusLivro.DISPONIVEL) {
-          throw new IllegalStateException("Exemplar " + exemplarId + " não está disponível para empréstimo");
+          throw new NotAvaliableException("Exemplar " + exemplarId + " não está disponível para empréstimo");
       }
 
       exemplaresValidos.add(exemplar);
@@ -89,7 +90,7 @@ public class EmprestimoServiceImpl implements EmprestimoService {
 
     // Se nenhum exemplar for válido, cancelar requisição
     if (exemplaresValidos.isEmpty()) {
-      throw new IllegalStateException("Nenhum exemplar válido encontrado para empréstimo");
+      throw new NotAvaliableException("Nenhum exemplar válido encontrado para empréstimo");
     }
 
 
@@ -125,12 +126,12 @@ public class EmprestimoServiceImpl implements EmprestimoService {
 
     var emprestimo = emprestimoRepository
                     .findById(id)
-                    .orElseThrow(() -> new EntityNotFoundException("Empréstimo não encontrado"));
+                    .orElseThrow(() -> new NotFoundException("Empréstimo não encontrado"));
 
     // Buscar Usuário
     var usuario = usuarioRepository
                   .findById(emprestimoDto.usuario_id())
-                  .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+                  .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
 
     var idsExemplares = emprestimoDto
       .exemplaresEmprestados()
@@ -145,11 +146,11 @@ public class EmprestimoServiceImpl implements EmprestimoService {
       // Buscar ExemplarLivro
       ExemplarLivro exemplar = exemplarLivroRepository
         .findById(exemplarId)
-        .orElseThrow(() -> new IllegalArgumentException("Exemplar não encontrado"));
+        .orElseThrow(() -> new NotFoundException("Exemplar não encontrado"));
 
       // Verificar disponibilidade
       if (exemplar.getStatusLivro() != StatusLivro.DISPONIVEL) {
-          throw new IllegalStateException("Exemplar " + exemplarId + " não está disponível para empréstimo");
+          throw new NotAvaliableException("Exemplar " + exemplarId + " não está disponível para empréstimo");
       }
 
       exemplaresValidos.add(exemplar);
@@ -157,7 +158,7 @@ public class EmprestimoServiceImpl implements EmprestimoService {
 
     // Se nenhum exemplar for válido, cancelar requisição
     if (exemplaresValidos.isEmpty()) {
-      throw new IllegalStateException("Nenhum exemplar válido encontrado para empréstimo");
+      throw new NotAvaliableException("Nenhum exemplar válido encontrado para empréstimo");
     }
 
     emprestimo.setDataHoraEmprestimo(LocalDateTime.now());
@@ -191,7 +192,7 @@ public class EmprestimoServiceImpl implements EmprestimoService {
 	public void deleteById(UUID id) {
 		var emprestimo = emprestimoRepository
                     .findById(id)
-                    .orElseThrow(() -> new EntityNotFoundException("Emprestimo não encontrado"));
+                    .orElseThrow(() -> new NotFoundException("Emprestimo não encontrado"));
     emprestimoRepository.deleteById(id);
 	}
 

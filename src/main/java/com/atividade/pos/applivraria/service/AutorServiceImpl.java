@@ -8,10 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.atividade.pos.applivraria.dto.AutorDto;
+import com.atividade.pos.applivraria.exception.NotFoundException;
 import com.atividade.pos.applivraria.model.Autor;
 import com.atividade.pos.applivraria.repository.AutorRepository;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -30,7 +30,7 @@ public class AutorServiceImpl implements AutorService {
     return autorRepository
       .findById(id)
       .map(AutorDto::new)
-      .orElseThrow(() -> new EntityNotFoundException("Autor não encontrado."));
+      .orElseThrow(() -> new NotFoundException("Autor não encontrado."));
   }
 
   @Override
@@ -53,7 +53,7 @@ public class AutorServiceImpl implements AutorService {
   public AutorDto update(UUID id, AutorDto autorDto) {
     var autor = autorRepository
                 .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Autor não encontrado."));
+                .orElseThrow(() -> new NotFoundException("Autor não encontrado."));
     autor.setNome(autorDto.nome());
     
     return new AutorDto(autorRepository.save(autor));
@@ -64,7 +64,7 @@ public class AutorServiceImpl implements AutorService {
   public void deleteById(UUID id) {
     var autor = autorRepository
                 .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Autor não encontrado."));
+                .orElseThrow(() -> new NotFoundException("Autor não encontrado."));
     autorRepository.deleteById(id);
   }
 

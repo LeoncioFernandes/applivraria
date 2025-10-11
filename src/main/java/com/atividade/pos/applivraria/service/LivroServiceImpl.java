@@ -8,11 +8,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.atividade.pos.applivraria.dto.LivroDto;
+import com.atividade.pos.applivraria.exception.NotFoundException;
 import com.atividade.pos.applivraria.model.Livro;
 import com.atividade.pos.applivraria.repository.AutorRepository;
 import com.atividade.pos.applivraria.repository.LivroRepository;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -32,7 +32,7 @@ public class LivroServiceImpl implements LivroService {
     return livroRepository
       .findById(id)
       .map(LivroDto::new)
-      .orElseThrow(() -> new EntityNotFoundException("Livro não encontrado."));
+      .orElseThrow(() -> new NotFoundException("Livro não encontrado."));
   }
 
   @Override
@@ -53,7 +53,7 @@ public class LivroServiceImpl implements LivroService {
     var autores = autorRepository.findAllById(livroDto.autoresIds());
 
     if(autores.size() != livroDto.autoresIds().size()){
-      throw new EntityNotFoundException("Um ou mais autores não existem no sistema.");
+      throw new NotFoundException("Um ou mais autores não existem no sistema.");
     }
 
     livro.setAutores(autores);
@@ -65,7 +65,7 @@ public class LivroServiceImpl implements LivroService {
   public LivroDto update(UUID id, LivroDto livroDto) {
     var livro = livroRepository
                 .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
+                .orElseThrow(() -> new NotFoundException("Livro não encontrado"));
     livro.setTitulo(livroDto.titulo());
     livro.setDescricao(livroDto.descricao());
     livro.setQtdePaginas(livroDto.qtdePaginas());
@@ -73,7 +73,7 @@ public class LivroServiceImpl implements LivroService {
     var autores = autorRepository.findAllById(livroDto.autoresIds());
 
     if(autores.size() != livroDto.autoresIds().size()){
-      throw new EntityNotFoundException("Um ou mais autores não existem no sistema.");
+      throw new NotFoundException("Um ou mais autores não existem no sistema.");
     }
     
     livro.setAutores(autores);
@@ -86,7 +86,7 @@ public class LivroServiceImpl implements LivroService {
   public void deleteById(UUID id) {
     var livro = livroRepository
                 .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
+                .orElseThrow(() -> new NotFoundException("Livro não encontrado"));
     livroRepository.deleteById(id);
   }
   

@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 import com.atividade.pos.applivraria.dto.ResponseExceptionDto;
 
@@ -30,15 +31,25 @@ public class GlobalHandlerException {
             ));
   }
 
+  
+
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ResponseExceptionDto> handleGenericException(Exception ex){
+
+        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+
+    ResponseStatus responseStatus = ex.getClass().getAnnotation(ResponseStatus.class);
+    if (responseStatus != null) {
+        status = responseStatus.value();
+    }
+
     
     return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(new ResponseExceptionDto(
                     LocalDateTime.now(),
-                    HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                    "Internal Server Error",
+                    status.value(),
+                    status.getReasonPhrase(),
                     ex.getMessage()
             ));
   }
